@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "DATE=$(date +%Y-%m-%d\\ %H:%M); echo \"<!-- session-end: $DATE -->\" >> /c/Projects/Python/ZenithEye/Chat.md && printf '{\"systemMessage\": \"Chat.md session-end: %s\"}\\n' \"$DATE\"",
+            "statusMessage": "Chat.md にセッション終了マーカーを追記中..."
+          }
+        ]
+      }
+    ]
+  }
+}
