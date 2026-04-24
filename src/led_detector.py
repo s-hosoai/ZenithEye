@@ -6,7 +6,7 @@ import numpy as np
 
 # 白色LED: 彩度が低く明度が高い領域を抽出
 # 蛍光灯の反射と区別するため明度を高めに設定
-_WHITE_RANGE = (np.array([0, 0, 220]), np.array([180, 40, 255]))
+_WHITE_RANGE = (np.array([0, 0, 250]), np.array([180, 40, 255]))
 
 _DILATE_KERNEL = np.ones((3, 3), np.uint8)
 _DILATE_ITER = 2
