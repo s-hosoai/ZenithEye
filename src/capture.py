@@ -1,7 +1,8 @@
-"""C922n からの最高解像度キャプチャ・LED検出オーバーレイ表示。"""
+"""C922n からの最高解像度キャプチャ・LED検出・ID表示。"""
 import cv2
 
 from led_detector import LEDDetector, LEDPoint
+from id_detector import LEDTracker, TrackResult
 
 CAMERA_INDEX = 0
 TARGET_WIDTH = 1920
@@ -35,8 +36,15 @@ def draw_leds(frame, leds: list[LEDPoint]) -> None:
         cv2.putText(frame, label, (cx + 12, cy - 6), cv2.FONT_HERSHEY_SIMPLEX, 0.5, bgr, 1)
 
 
+def draw_ids(frame, tracks: list[TrackResult]) -> None:
+    for t in tracks:
+        cx, cy = int(t.x), int(t.y)
+        label = f"ID:{t.last_id}" if t.last_id is not None else "ID:?"
+        cv2.putText(frame, label, (cx + 12, cy + 16), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 200, 255), 2)
+
+
 def draw_stats(frame, leds: list[LEDPoint]) -> None:
-    counts = {}
+    counts: dict[str, int] = {}
     for led in leds:
         counts[led.color] = counts.get(led.color, 0) + 1
     text = "  ".join(f"{c}:{n}" for c, n in counts.items()) if counts else "no LED"
@@ -53,9 +61,10 @@ def run(camera_index: int = CAMERA_INDEX) -> None:
     h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     fps = cap.get(cv2.CAP_PROP_FPS)
     print(f"Camera opened: {w}x{h} @ {fps:.0f}fps")
-    print("Press 'q' to quit, 's' to save frame, 'd' to toggle LED detection.")
+    print("Press 'q' to quit, 's' to save frame, 'd' to toggle detection.")
 
     detector = LEDDetector()
+    tracker = LEDTracker()
     detection_on = True
     frame_count = 0
 
@@ -69,7 +78,10 @@ def run(camera_index: int = CAMERA_INDEX) -> None:
 
         if detection_on:
             leds = detector.detect(frame)
+            red_leds = [l for l in leds if l.color == "red"]
+            tracks = tracker.update(red_leds)
             draw_leds(frame, leds)
+            draw_ids(frame, tracks)
             draw_stats(frame, leds)
         else:
             cv2.putText(frame, "detection: OFF", (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (100, 100, 100), 2)
