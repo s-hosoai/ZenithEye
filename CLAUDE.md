@@ -35,7 +35,7 @@
 1. **カメラ・OpenCV セットアップ** ← 完了
 2. カメラキャリブレーション（スキップ）
 3. **光点の抽出・座標変換** ← 完了
-4. 屋内座標とカメラ座標のマッピング
+4. **屋内座標とカメラ座標のマッピング** ← 完了
 5. 発光パターンからのID抽出
 
 各フェーズ開始時に仕様をさらに詳細化する。
@@ -49,9 +49,11 @@ ZenithEye/
 ├── pyproject.toml       # uv プロジェクト定義
 ├── .venv/               # 仮想環境（git管理外）
 ├── src/
-│   ├── check_cameras.py # カメラインデックス確認ユーティリティ
-│   ├── capture.py       # カメラキャプチャ・LED検出オーバーレイ表示
-│   └── led_detector.py  # HSVマスキングによるLED光点検出（LEDDetector, LEDPoint）
+│   ├── check_cameras.py    # カメラインデックス確認ユーティリティ
+│   ├── capture.py          # カメラキャプチャ・LED検出オーバーレイ表示
+│   ├── led_detector.py     # HSVマスキングによるLED光点検出（LEDDetector, LEDPoint）
+│   ├── calibrate.py        # インタラクティブキャリブレーション（白色LED使用）
+│   └── coordinate_mapper.py# ピクセル座標→屋内座標変換（CoordinateMapper）
 ├── models/              # 学習済みモデル
 ├── data/                # キャプチャ画像・テストデータ
 └── docs/                # ドキュメント
@@ -63,9 +65,23 @@ ZenithEye/
 # カメラインデックス確認
 uv run src/check_cameras.py
 
-# カメラ映像表示（q: 終了、s: フレーム保存）
+# カメラ映像表示（q: 終了、s: フレーム保存、d: 検出ON/OFF）
 uv run src/capture.py
+
+# キャリブレーション（白色LEDを一点ずつ置いてSPACEで確定）
+uv run src/calibrate.py
+# 基準点ファイルを指定する場合
+uv run src/calibrate.py data/calibration_points.json
 ```
+
+## キャリブレーション手順
+
+1. `data/calibration_points.json` に基準点の屋内座標(mm)を定義
+2. `uv run src/calibrate.py` を実行
+3. 画面の指示に従い、各基準点に白色LEDを置いて SPACE で確定
+   - `R`: 直前のポイントをやり直し
+   - `Q`: キャンセル
+4. 完了後 `data/homography.npz` に保存、再投影誤差(RMSE mm)を表示
 
 ## 開発ルール
 

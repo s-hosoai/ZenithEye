@@ -17,6 +17,10 @@ _COLOR_RANGES: dict[str, list[tuple[np.ndarray, np.ndarray]]] = {
     "blue": [
         (np.array([100, 160, 160]), np.array([130, 255, 255])),
     ],
+    # キャリブレーション用。彩度が低く明度が高い領域を抽出
+    "white": [
+        (np.array([0, 0, 250]), np.array([180, 40, 255])),
+    ],
 }
 
 # 前方（ID用）に割り当てる色
@@ -25,9 +29,10 @@ ID_COLOR = "red"
 _DILATE_KERNEL = np.ones((3, 3), np.uint8)
 _DILATE_ITER = 2
 
-# 検出面積の下限・上限（dilation後のピクセル数）
 MIN_AREA = 5
 MAX_AREA = 500
+
+_DEFAULT_COLORS = ["red", "green", "blue"]
 
 
 @dataclass
@@ -39,15 +44,22 @@ class LEDPoint:
 
 
 class LEDDetector:
-    def __init__(self, min_area: int = MIN_AREA, max_area: int = MAX_AREA):
+    def __init__(
+        self,
+        min_area: int = MIN_AREA,
+        max_area: int = MAX_AREA,
+        colors: list[str] | None = None,
+    ):
         self.min_area = min_area
         self.max_area = max_area
+        self.colors = colors if colors is not None else _DEFAULT_COLORS
 
     def detect(self, frame: np.ndarray) -> list[LEDPoint]:
         hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
         results: list[LEDPoint] = []
 
-        for color, ranges in _COLOR_RANGES.items():
+        for color in self.colors:
+            ranges = _COLOR_RANGES[color]
             mask = np.zeros(hsv.shape[:2], dtype=np.uint8)
             for lo, hi in ranges:
                 mask |= cv2.inRange(hsv, lo, hi)
